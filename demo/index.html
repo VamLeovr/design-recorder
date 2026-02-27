@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>设计素材记录器 - 画布体验</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <strong>Design Recorder</strong>
+          <span>画布体验版</span>
+        </div>
+
+        <div class="controls">
+          <label class="btn btn-primary" for="fileInput">上传图片</label>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+
+          <button id="centerBtn" class="btn">回到中心</button>
+
+          <div class="zoom-controls">
+            <button id="zoomOutBtn" class="btn" title="缩小">-</button>
+            <button id="zoomResetBtn" class="btn" title="重置缩放">100%</button>
+            <button id="zoomInBtn" class="btn" title="放大">+</button>
+          </div>
+
+          <select id="analysisMode" class="mode-select" title="分析模式">
+            <option value="local">本地词池模式</option>
+            <option value="cloud">云端 API 模式</option>
+          </select>
+
+          <select id="activeProfileSelect" class="mode-select profile-select" title="当前 API 配置"></select>
+          <button id="openApiSettingsBtn" class="btn">API 设置</button>
+
+          <input id="searchInput" class="search" placeholder="关键词检索（Cmd/Ctrl+K）" />
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="timeline">
+          <div class="timeline-title">流线时间线</div>
+          <div id="timelineRail" class="timeline-rail" aria-label="时间线拖动区">
+            <div class="timeline-flow"></div>
+            <div id="timelineMarks" class="timeline-marks"></div>
+            <button id="timelineHandle" class="timeline-handle" aria-label="拖动时间线"></button>
+          </div>
+          <div id="timelineLabel" class="timeline-label">暂无日期</div>
+        </aside>
+
+        <section id="canvasViewport" class="canvas-viewport">
+          <div id="canvasSurface" class="canvas-surface"></div>
+          <div class="canvas-hint">
+            <div>拖拽空白可平移，滚轮可缩放，时间线可拖动吸附跳转</div>
+            <div>点击素材进入聚焦模式：居中放大 + 标签浮层 + 右侧评论区</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section id="apiSettingsModal" class="api-modal hidden" aria-hidden="true">
+      <div class="api-modal-backdrop" data-close-modal="1"></div>
+      <div class="api-modal-shell">
+        <button id="closeApiSettingsBtn" class="close-focus" aria-label="关闭 API 设置">×</button>
+
+        <div class="api-modal-layout">
+          <aside class="profile-list-panel">
+            <div class="panel-head">
+              <h3>已验证配置</h3>
+              <button id="newProfileBtn" class="btn">新建</button>
+            </div>
+            <div id="profileList" class="profile-list"></div>
+          </aside>
+
+          <section class="profile-editor">
+            <h3>配置详情</h3>
+            <div class="form-grid">
+              <label>
+                配置名称
+                <input id="profileNameInput" type="text" placeholder="例如：Claude-Prod" />
+              </label>
+              <label>
+                Provider
+                <select id="profileProviderInput" class="mode-select">
+                  <option value="anthropic">Anthropic</option>
+                  <option value="openai-compatible">OpenAI-compatible</option>
+                </select>
+              </label>
+              <label>
+                Request URL
+                <input id="profileUrlInput" type="text" placeholder="https://api.anthropic.com/v1/messages" />
+              </label>
+              <label>
+                Model
+                <input id="profileModelInput" type="text" placeholder="claude-3-7-sonnet-20250219" />
+              </label>
+              <label>
+                API Key
+                <input id="profileApiKeyInput" type="password" placeholder="sk-..." />
+              </label>
+            </div>
+
+            <div class="profile-actions">
+              <button id="testProfileBtn" class="btn">测试连接</button>
+              <button id="saveProfileBtn" class="btn btn-primary" disabled>保存配置</button>
+              <button id="deleteProfileBtn" class="inline-btn">删除配置</button>
+            </div>
+
+            <div id="profileTestStatus" class="profile-test-status neutral">
+              未测试。通过测试后才能保存。
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="focusOverlay" class="focus-overlay hidden" aria-hidden="true">
+      <div class="focus-backdrop" data-close="1"></div>
+      <div class="focus-shell">
+        <button id="closeFocusBtn" class="close-focus" aria-label="关闭聚焦">×</button>
+
+        <div class="focus-stage">
+          <img id="focusImage" class="focus-image" alt="素材预览" />
+          <div id="focusTags" class="focus-tags"></div>
+        </div>
+
+        <aside class="focus-comments">
+          <h3 id="focusTitle">素材详情</h3>
+          <div id="focusMeta" class="focus-meta"></div>
+
+          <div class="comment-section">
+            <h4>评论区</h4>
+            <div id="focusCommentList" class="comment-list"></div>
+            <div class="comment-form">
+              <textarea id="focusCommentInput" placeholder="写点你的设计想法..."></textarea>
+              <button id="focusAddComment" class="btn btn-primary">添加评论</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
